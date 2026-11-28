@@ -12,7 +12,7 @@ export function PrintReportSheet({ report }: PrintReportSheetProps) {
       <div className="flex items-center gap-4 border-b-2 border-slate-900 pb-3 mb-4">
         <img
           src="/assets/aistudio/images_e3489f45.png"
-          alt="Logo Pondok Pesantren Abu Dzarrin Al Ridlwan"
+          alt="Logo PP. Abu Dzarrin Al Ridwan"
           className="h-16 w-12 object-contain"
         />
         <div>

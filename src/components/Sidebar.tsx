@@ -70,7 +70,7 @@ export function Sidebar({
             {!logoError ? (
               <img
                 src="/assets/aistudio/images_e3489f45.png"
-                alt="Logo PP. Abu Dzarrin Al Ridlwan"
+                alt="Logo PP. Abu Dzarrin Al Ridwan"
                 referrerPolicy="no-referrer"
                 onError={() => setLogoError(true)}
                 className="h-full w-full object-contain"

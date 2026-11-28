@@ -17,8 +17,8 @@ export const STORAGE_KEYS = {
 } as const;
 
 export const DEFAULT_SETTINGS: SchoolSettings = {
-  schoolName: 'PP. Abu Dzarrin Al Ridwaa',
-  shortName: 'Pesantren Abu Dzarrin Al Ridwaa',
+  schoolName: 'PP. Abu Dzarrin Al Ridwan',
+  shortName: 'Pesantren Abu Dzarrin Al Ridwan',
   adminName: 'Administrator',
   adminRole: 'Admin',
   adminId: 'ID 0001',
@@ -481,11 +481,31 @@ export function loadStoredOverrides(): AttendanceOverrideMap {
   return {};
 }
 
+function normalizePesantrenName(value: string): string {
+  return value.replace(/Al\s+Rid(?:waa|lwan)/gi, 'Al Ridwan');
+}
+
 export function loadStoredSettings(): SchoolSettings {
   try {
     const raw = localStorage.getItem(STORAGE_KEYS.SETTINGS);
     if (raw) {
-      return { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+      const merged: SchoolSettings = { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+      const normalized: SchoolSettings = {
+        ...merged,
+        schoolName: normalizePesantrenName(merged.schoolName),
+        shortName: normalizePesantrenName(merged.shortName),
+      };
+      if (
+        normalized.schoolName !== merged.schoolName ||
+        normalized.shortName !== merged.shortName
+      ) {
+        try {
+          localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(normalized));
+        } catch {
+          // Ignore storage write errors
+        }
+      }
+      return normalized;
     }
   } catch {
     // Fallback to default settings

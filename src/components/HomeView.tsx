@@ -71,7 +71,7 @@ export function HomeView({
                   {!logoError ? (
                     <img
                       src="/assets/aistudio/images_e3489f45.png"
-                      alt="Logo Resmi Pondok Pesantren Abu Dzarrin Al Ridlwan"
+                      alt="Logo Resmi PP. Abu Dzarrin Al Ridwan"
                       referrerPolicy="no-referrer"
                       onError={() => setLogoError(true)}
                       className="h-full w-full object-contain"
@@ -134,7 +134,7 @@ export function HomeView({
                 <div className="relative aspect-[522/265] w-full overflow-hidden">
                   <img
                     src={pengasuhFamilyImg}
-                    alt="Keluarga Besar Pengasuh Pondok Pesantren Abu Dzarrin Al Ridlwan"
+                    alt="Keluarga Besar Pengasuh PP. Abu Dzarrin Al Ridwan"
                     referrerPolicy="no-referrer"
                     onError={() => setFamilyPhotoError(true)}
                     className="h-full w-full object-cover object-center brightness-[1.03] contrast-[1.04] saturate-[1.04]"
@@ -144,7 +144,7 @@ export function HomeView({
                       Keluarga Besar Pengasuh {settings.schoolName}
                     </p>
                     <p className="text-[11px] text-amber-100/85">
-                      Pondok Pesantren Abu Dzarrin Al Ridlwan · Kendal, Dander,
+                      PP. Abu Dzarrin Al Ridwan · Kendal, Dander,
                       Bojonegoro
                     </p>
                   </div>

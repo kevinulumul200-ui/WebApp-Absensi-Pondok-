@@ -19,17 +19,17 @@ interface LoginPageProps {
 const SLIDER_IMAGES = [
   {
     src: '/assets/aistudio/profil_cfdee299.jpg',
-    alt: 'Profil Pondok Pesantren Abu Dzarrin Al Ridlwan',
+    alt: 'Profil PP. Abu Dzarrin Al Ridwan',
     label: 'Profil Pesantren',
   },
   {
     src: '/assets/aistudio/profil2_09b9282a.jpg',
-    alt: 'Visi dan Misi Pondok Pesantren Abu Dzarrin Al Ridlwan',
+    alt: 'Visi dan Misi PP. Abu Dzarrin Al Ridwan',
     label: 'Visi dan Misi',
   },
   {
     src: '/assets/aistudio/profil3_72f46d17.jpg',
-    alt: 'Sejarah Berdirinya Pondok Pesantren Abu Dzarrin Al Ridlwan',
+    alt: 'Sejarah Berdirinya PP. Abu Dzarrin Al Ridwan',
     label: 'Sejarah Berdirinya',
   },
 ];
@@ -1009,7 +1009,7 @@ export function LoginPage({ settings, onLoginSuccess }: LoginPageProps) {
                 Selamat Datang
               </h2>
               <p className="text-sm leading-relaxed text-slate-500">
-                Masuk untuk mengelola absensi santri PP Abu Dzarrin Al Ridwan.
+                Masuk untuk mengelola absensi santri PP. Abu Dzarrin Al Ridwan.
               </p>
             </div>
 
