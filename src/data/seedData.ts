@@ -83,7 +83,7 @@ export const NGAJI_WETHON_SCHEDULE: NgajiScheduleItem[] = [
   },
   {
     malam: 'Malam Minggu',
-    kitab: 'Kifayah Al-Atqiya',
+    kitab: 'Jawahirul Kalamiyyah',
     pengampu: 'Gus Achid Sibly',
     dayIndices: [0],
   },
