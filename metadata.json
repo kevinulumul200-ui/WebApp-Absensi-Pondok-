@@ -1,0 +1,8 @@
+{
+  "name": "Absensi Pesantren — PP. Abu Dzarrin Al Ridwaa",
+  "description": "Sistem manajemen absensi santri PP. Abu Dzarrin Al Ridwaa meliputi data santri kronologis, Pulang Sekolah, Diniyah, Jamaah harian dan matriks bulanan 1-31, Ngaji Wethon, serta laporan Excel/PDF.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
