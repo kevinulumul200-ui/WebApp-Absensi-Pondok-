@@ -90,6 +90,7 @@ export function DiniyahView({
     if (filters.reportMode !== 'bulanan') return [];
     return filteredByKelas.map((santri) => {
       let hadir = 0;
+      let izin = 0;
       let sakit = 0;
       let pulang = 0;
       let alpha = 0;
@@ -103,13 +104,14 @@ export function DiniyahView({
           santri
         );
         if (rec.status === 'Hadir') hadir++;
+        else if (rec.status === 'Izin') izin++;
         else if (rec.status === 'Sakit') sakit++;
         else if (rec.status === 'Pulang') pulang++;
         else alpha++;
       }
       const pct =
         elapsedDays > 0 ? Math.round((hadir / elapsedDays) * 100) : 0;
-      return { santri, hadir, sakit, pulang, alpha, pct };
+      return { santri, hadir, izin, sakit, pulang, alpha, pct };
     });
   }, [
     filters.reportMode,
@@ -197,6 +199,7 @@ export function DiniyahView({
         'Nama Santri',
         'Kelas Diniyah',
         'Hadir',
+        'Izin',
         'Sakit',
         'Pulang',
         'Alpha',
@@ -207,6 +210,7 @@ export function DiniyahView({
         row.santri.name,
         `Kelas ${row.santri.kelasDiniyah}`,
         row.hadir,
+        row.izin,
         row.sakit,
         row.pulang,
         row.alpha,
@@ -406,6 +410,7 @@ export function DiniyahView({
                   <th className="px-5 py-3">Nama Santri</th>
                   <th className="px-5 py-3">Kelas Diniyah</th>
                   <th className="px-5 py-3 text-right">Hadir</th>
+                  <th className="px-5 py-3 text-right">Izin</th>
                   <th className="px-5 py-3 text-right">Sakit</th>
                   <th className="px-5 py-3 text-right">Pulang</th>
                   <th className="px-5 py-3 text-right">Alpha</th>
@@ -430,6 +435,9 @@ export function DiniyahView({
                     </td>
                     <td className="px-5 py-3 text-right font-mono text-xs font-semibold text-emerald-700 tabular-nums">
                       {selectedMonthFuture ? '-' : row.hadir}
+                    </td>
+                    <td className="px-5 py-3 text-right font-mono text-xs font-semibold text-sky-700 tabular-nums">
+                      {selectedMonthFuture ? '-' : row.izin}
                     </td>
                     <td className="px-5 py-3 text-right font-mono text-xs font-semibold text-amber-700 tabular-nums">
                       {selectedMonthFuture ? '-' : row.sakit}

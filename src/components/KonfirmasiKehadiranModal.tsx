@@ -53,14 +53,16 @@ export function KonfirmasiKehadiranModal({
 
   useEffect(() => {
     if (isOpen) {
-      const resolvedStatus =
-        initialStatus === 'Belum Terlaksana' ? 'Hadir' : initialStatus;
+      const allowedOptions = getStatusOptionsForActivity(activity);
+      const resolvedStatus = allowedOptions.includes(initialStatus)
+        ? initialStatus
+        : 'Hadir';
       setSelectedStatus(resolvedStatus);
       const parsed = parseJamToHourMinute(initialJamAbsen);
       setSelectedHour(parsed.hour);
       setSelectedMinute(parsed.minute);
     }
-  }, [isOpen, initialStatus, initialJamAbsen]);
+  }, [isOpen, activity, initialStatus, initialJamAbsen]);
 
   if (!isOpen || !santri) return null;
 
@@ -80,8 +82,9 @@ export function KonfirmasiKehadiranModal({
       case 'Pulang':
         return 'border-indigo-600 bg-indigo-600 text-white';
       case 'Alpha':
-      case 'Terlambat':
         return 'border-red-600 bg-red-600 text-white';
+      case 'Terlambat':
+        return 'border-orange-600 bg-orange-600 text-white';
       default:
         return 'border-slate-700 bg-slate-700 text-white';
     }
@@ -107,16 +110,17 @@ export function KonfirmasiKehadiranModal({
   };
 
   const showIndonesianTimePicker =
-    (activity === 'pulang_sekolah' && selectedStatus !== 'Belum Absen') ||
+    (activity === 'pulang_sekolah' &&
+      (selectedStatus === 'Hadir' || selectedStatus === 'Pulang')) ||
     selectedStatus === 'Pulang';
 
   const handleConfirm = () => {
     const formattedIndonesianTime = `${selectedHour}.${selectedMinute} WIB`;
     if (activity === 'pulang_sekolah') {
       const resolvedTime =
-        selectedStatus === 'Belum Absen'
-          ? 'Belum Absen'
-          : formattedIndonesianTime;
+        selectedStatus === 'Hadir' || selectedStatus === 'Pulang'
+          ? formattedIndonesianTime
+          : '-';
       onSave(selectedStatus, resolvedTime);
     } else if (selectedStatus === 'Pulang') {
       onSave(selectedStatus, formattedIndonesianTime);

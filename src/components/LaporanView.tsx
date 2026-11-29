@@ -135,7 +135,7 @@ export function LaporanView({
           for (const s of orderedSantri) {
             const rec = getEffectiveAttendance(overrides, activity, sub, iso, s);
             total++;
-            if (rec.status === 'Hadir') hadir++;
+            if (rec.status === 'Hadir' || rec.status === 'Terlambat') hadir++;
             else if (rec.status === 'Sakit' || rec.status === 'Izin') sakit++;
             else if (rec.status === 'Pulang') pulang++;
             else alpha++;
@@ -213,6 +213,9 @@ export function LaporanView({
         santri
       );
       let jamaahHadir = 0;
+      let jamaahTerlambat = 0;
+      let jamaahAlpha = 0;
+      let jamaahPulang = 0;
       if (!selectedDayFuture) {
         for (const p of PRAYER_TIMES) {
           const jr = getEffectiveAttendance(
@@ -222,15 +225,36 @@ export function LaporanView({
             activeDateISO,
             santri
           );
-          if (jr.status === 'Hadir') jamaahHadir++;
+          if (jr.status === 'Alpha') {
+            jamaahAlpha++;
+          } else if (jr.status === 'Pulang') {
+            jamaahPulang++;
+          } else {
+            // Hadir & Terlambat terhitung hadir; hanya Alpha dan Pulang terhitung tidak hadir
+            jamaahHadir++;
+            if (jr.status === 'Terlambat') {
+              jamaahTerlambat++;
+            }
+          }
         }
       }
+
+      const jamaahDetailParts: string[] = [];
+      if (jamaahTerlambat > 0) jamaahDetailParts.push(`${jamaahTerlambat} Terlambat (terhitung hadir)`);
+      if (jamaahAlpha > 0) jamaahDetailParts.push(`${jamaahAlpha} Alpha`);
+      if (jamaahPulang > 0) jamaahDetailParts.push(`${jamaahPulang} Pulang`);
+
       return {
         santri,
         pulangSkl,
         diniyah,
         jamaahSummary: selectedDayFuture
           ? 'Belum Terlaksana'
+          : `${jamaahHadir}/5 Waktu Hadir`,
+        jamaahTooltip: selectedDayFuture
+          ? 'Tanggal belum terlaksana'
+          : jamaahDetailParts.length > 0
+          ? `${jamaahHadir}/5 Waktu Hadir (${jamaahDetailParts.join(', ')})`
           : `${jamaahHadir}/5 Waktu Hadir`,
         ngaji,
       };
@@ -249,7 +273,8 @@ export function LaporanView({
       let hadir = 0;
       let sakitIzin = 0;
       let pulang = 0;
-      let alphaTerlambat = 0;
+      let alpha = 0;
+      let terlambat = 0;
       let totalChecks = 0;
 
       for (let d = 1; d <= elapsedDays; d++) {
@@ -264,15 +289,23 @@ export function LaporanView({
         ];
         for (const rec of checks) {
           totalChecks++;
-          if (rec.status === 'Hadir') hadir++;
-          else if (rec.status === 'Sakit' || rec.status === 'Izin') sakitIzin++;
-          else if (rec.status === 'Pulang') pulang++;
-          else alphaTerlambat++;
+          if (rec.status === 'Hadir') {
+            hadir++;
+          } else if (rec.status === 'Terlambat') {
+            hadir++;
+            terlambat++;
+          } else if (rec.status === 'Sakit' || rec.status === 'Izin') {
+            sakitIzin++;
+          } else if (rec.status === 'Pulang') {
+            pulang++;
+          } else {
+            alpha++;
+          }
         }
       }
 
       const pct = totalChecks > 0 ? Math.round((hadir / totalChecks) * 100) : 0;
-      return { santri, hadir, sakitIzin, pulang, alphaTerlambat, pct };
+      return { santri, hadir, sakitIzin, pulang, alpha, terlambat, pct };
     });
   }, [
     filters.reportMode,
@@ -296,7 +329,7 @@ export function LaporanView({
         subtitle: 'Rekap Kehadiran Seluruh Kegiatan per Santri',
         periodLabel: activeDateLabel,
         modeLabel: 'Harian',
-        note: `Rata-rata Hadir: ${overallKPI.hadir}% · Sakit/Izin: ${overallKPI.sakit}% · Pulang: ${overallKPI.pulang}% · Alpha/Terlambat: ${overallKPI.alpha}%`,
+        note: `Rata-rata Hadir: ${overallKPI.hadir}% · Sakit/Izin: ${overallKPI.sakit}% · Pulang: ${overallKPI.pulang}% · Alpha: ${overallKPI.alpha}%`,
         headers: [
           'No',
           'Nama Santri',
@@ -341,8 +374,9 @@ export function LaporanView({
         'Total Hadir',
         'Sakit / Izin',
         'Pulang',
-        'Alpha / Terlambat',
-        'Persentase Hadir',
+        'Alpha',
+        'Terlambat',
+        'Persentase Kehadiran',
       ],
       rows: monthlySantriRows.map((r, idx) => [
         idx + 1,
@@ -351,7 +385,8 @@ export function LaporanView({
         r.hadir,
         r.sakitIzin,
         r.pulang,
-        r.alphaTerlambat,
+        r.alpha,
+        r.terlambat,
         `${r.pct}%`,
       ]),
     };
@@ -466,13 +501,13 @@ export function LaporanView({
         <div className="rounded-xl border border-slate-200 bg-white p-5">
           <div className="flex items-center gap-2 text-xs font-semibold text-red-700">
             <XCircle className="h-4 w-4" />
-            <span>Alpha / Terlambat</span>
+            <span>Alpha</span>
           </div>
           <p className="mt-3 font-mono text-3xl font-bold text-slate-900 tabular-nums">
             {isPeriodFuture ? '-' : `${overallKPI.alpha}%`}
           </p>
           <p className="mt-1 text-xs text-slate-500">
-            Tanpa keterangan / terlambat
+            Tanpa keterangan
           </p>
         </div>
       </div>
@@ -522,7 +557,7 @@ export function LaporanView({
                   <th className="w-12 px-4 py-3">No</th>
                   <th className="px-4 py-3">Kegiatan</th>
                   <th className="px-4 py-3 text-right">Hadir</th>
-                  <th className="px-4 py-3 text-right">Sakit</th>
+                  <th className="px-4 py-3 text-right">Sakit / Izin</th>
                   <th className="px-4 py-3 text-right">Pulang</th>
                   <th className="px-4 py-3 text-right">Alpha</th>
                 </tr>
@@ -659,7 +694,10 @@ export function LaporanView({
                     <td className="px-5 py-3">
                       <StatusBadge status={row.diniyah.status} compact />
                     </td>
-                    <td className="px-5 py-3 font-mono text-xs text-slate-700 tabular-nums">
+                    <td
+                      title={row.jamaahTooltip}
+                      className="px-5 py-3 font-mono text-xs text-slate-700 tabular-nums"
+                    >
                       {row.jamaahSummary}
                     </td>
                     <td className="px-5 py-3">
@@ -679,8 +717,9 @@ export function LaporanView({
                   <th className="px-5 py-3 text-right">Total Hadir</th>
                   <th className="px-5 py-3 text-right">Sakit / Izin</th>
                   <th className="px-5 py-3 text-right">Pulang</th>
-                  <th className="px-5 py-3 text-right">Alpha / Terlambat</th>
-                  <th className="px-5 py-3 text-right">Persentase</th>
+                  <th className="px-5 py-3 text-right">Alpha</th>
+                  <th className="px-5 py-3 text-right">Terlambat</th>
+                  <th className="px-5 py-3 text-right">Persentase Kehadiran</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -708,7 +747,10 @@ export function LaporanView({
                       {selectedMonthFuture ? '-' : row.pulang}
                     </td>
                     <td className="px-5 py-3 text-right font-mono text-xs font-semibold text-red-700 tabular-nums">
-                      {selectedMonthFuture ? '-' : row.alphaTerlambat}
+                      {selectedMonthFuture ? '-' : row.alpha}
+                    </td>
+                    <td className="px-5 py-3 text-right font-mono text-xs font-semibold text-orange-700 tabular-nums">
+                      {selectedMonthFuture ? '-' : row.terlambat}
                     </td>
                     <td className="px-5 py-3 text-right font-mono text-xs font-bold text-slate-900 tabular-nums">
                       {selectedMonthFuture ? '-' : `${row.pct}%`}

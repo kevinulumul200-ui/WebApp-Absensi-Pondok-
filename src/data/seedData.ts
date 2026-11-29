@@ -382,13 +382,16 @@ export function getBaselineAttendance(
         jamAbsen: timeStr,
       };
     }
-    if (h < 83) {
+    if (h < 82) {
+      return { status: 'Izin', jamAbsen: '-' };
+    }
+    if (h < 88) {
+      return { status: 'Sakit', jamAbsen: '-' };
+    }
+    if (h < 94) {
       return { status: 'Pulang', jamAbsen: '12.30 WIB' };
     }
-    if (h < 91) {
-      return { status: 'Belum Absen', jamAbsen: 'Belum Absen' };
-    }
-    return { status: 'Terlambat', jamAbsen: '14.25 WIB' };
+    return { status: 'Alpha', jamAbsen: '-' };
   }
 
   if (activity === 'ngaji_wethon') {
@@ -400,16 +403,19 @@ export function getBaselineAttendance(
   }
 
   if (activity === 'diniyah') {
-    if (h < 83) return { status: 'Hadir' };
-    if (h < 88) return { status: 'Sakit' };
-    if (h < 92) return { status: 'Pulang' };
+    if (h < 81) return { status: 'Hadir' };
+    if (h < 86) return { status: 'Izin' };
+    if (h < 90) return { status: 'Sakit' };
+    if (h < 94) return { status: 'Pulang' };
     return { status: 'Alpha' };
   }
 
-  // Jamaah
-  if (h < 84) return { status: 'Hadir' };
-  if (h < 89) return { status: 'Sakit' };
-  if (h < 93) return { status: 'Pulang' };
+  // Jamaah (supports Hadir, Izin, Sakit, Alpha, Pulang, Terlambat)
+  if (h < 80) return { status: 'Hadir' };
+  if (h < 84) return { status: 'Izin' };
+  if (h < 88) return { status: 'Sakit' };
+  if (h < 92) return { status: 'Pulang' };
+  if (h < 96) return { status: 'Terlambat' };
   return { status: 'Alpha' };
 }
 
@@ -524,11 +530,8 @@ export function loadAuthState(): boolean {
 export function getStatusOptionsForActivity(
   activity: ActivityType
 ): AttendanceStatus[] {
-  if (activity === 'pulang_sekolah') {
-    return ['Hadir', 'Pulang', 'Terlambat', 'Belum Absen'];
+  if (activity === 'jamaah') {
+    return ['Hadir', 'Izin', 'Sakit', 'Alpha', 'Pulang', 'Terlambat'];
   }
-  if (activity === 'ngaji_wethon') {
-    return ['Hadir', 'Sakit', 'Izin', 'Pulang', 'Alpha'];
-  }
-  return ['Hadir', 'Sakit', 'Pulang', 'Alpha'];
+  return ['Hadir', 'Izin', 'Sakit', 'Alpha', 'Pulang'];
 }

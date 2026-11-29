@@ -51,9 +51,9 @@ export function StatusBadge({ status, compact = false }: StatusBadgeProps) {
       icon: XCircle,
     },
     Terlambat: {
-      bg: 'bg-red-50',
-      text: 'text-red-700',
-      border: 'border-red-200',
+      bg: 'bg-orange-50',
+      text: 'text-orange-700',
+      border: 'border-orange-200',
       icon: Clock,
     },
     'Belum Absen': {

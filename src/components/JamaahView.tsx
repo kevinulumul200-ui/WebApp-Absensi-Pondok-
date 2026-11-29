@@ -145,6 +145,11 @@ export function JamaahView({
           code: 'H',
           cls: 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100',
         };
+      case 'Izin':
+        return {
+          code: 'I',
+          cls: 'bg-sky-50 text-sky-700 border-sky-200 hover:bg-sky-100',
+        };
       case 'Sakit':
         return {
           code: 'S',
@@ -154,6 +159,11 @@ export function JamaahView({
         return {
           code: 'P',
           cls: 'bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100',
+        };
+      case 'Terlambat':
+        return {
+          code: 'T',
+          cls: 'bg-orange-50 text-orange-700 border-orange-200 hover:bg-orange-100',
         };
       case 'Belum Terlaksana':
         return {
@@ -210,14 +220,18 @@ export function JamaahView({
       'Kelas',
       ...dayColumns.map((d) => String(d)),
       'H',
+      'I',
       'S',
       'P',
+      'T',
       'A',
     ];
     const rows = orderedSantri.map((santri, idx) => {
       let hCount = 0;
+      let iCount = 0;
       let sCount = 0;
       let pCount = 0;
+      let tCount = 0;
       let aCount = 0;
       const cells = dayColumns.map((d) => {
         if (isFutureDate(filters.year, filters.month, d)) {
@@ -235,6 +249,10 @@ export function JamaahView({
           hCount++;
           return 'H';
         }
+        if (rec.status === 'Izin') {
+          iCount++;
+          return 'I';
+        }
         if (rec.status === 'Sakit') {
           sCount++;
           return 'S';
@@ -242,6 +260,10 @@ export function JamaahView({
         if (rec.status === 'Pulang') {
           pCount++;
           return 'P';
+        }
+        if (rec.status === 'Terlambat') {
+          tCount++;
+          return 'T';
         }
         aCount++;
         return 'A';
@@ -252,8 +274,10 @@ export function JamaahView({
         santri.kelasDiniyah,
         ...cells,
         hCount,
+        iCount,
         sCount,
         pCount,
+        tCount,
         aCount,
       ];
     });
@@ -267,8 +291,8 @@ export function JamaahView({
       note: selectedMonthOngoing
         ? `Bulan sedang berjalan: tercatat s/d tanggal ${today.day} (${elapsedDays}/${daysInMonth} hari). Tanggal ${
             today.day + 1
-          }–${daysInMonth} belum terlaksana ditandai '-'. Kode: H=Hadir, S=Sakit, P=Pulang, A=Alpha.`
-        : `Kode: H=Hadir, S=Sakit, P=Pulang, A=Alpha.`,
+          }–${daysInMonth} belum terlaksana ditandai '-'. Kode: H=Hadir, I=Izin, S=Sakit, P=Pulang, T=Terlambat, A=Alpha.`
+        : `Kode: H=Hadir, I=Izin, S=Sakit, P=Pulang, T=Terlambat, A=Alpha.`,
       headers,
       rows,
     };
@@ -439,6 +463,12 @@ export function JamaahView({
                 <span>Hadir</span>
               </span>
               <span className="inline-flex items-center gap-1.5 text-slate-700">
+                <span className="inline-flex h-5 w-5 items-center justify-center rounded border border-sky-200 bg-sky-50 font-mono text-[11px] font-bold text-sky-700">
+                  I
+                </span>
+                <span>Izin</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 text-slate-700">
                 <span className="inline-flex h-5 w-5 items-center justify-center rounded border border-amber-200 bg-amber-50 font-mono text-[11px] font-bold text-amber-700">
                   S
                 </span>
@@ -449,6 +479,12 @@ export function JamaahView({
                   P
                 </span>
                 <span>Pulang</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 text-slate-700">
+                <span className="inline-flex h-5 w-5 items-center justify-center rounded border border-orange-200 bg-orange-50 font-mono text-[11px] font-bold text-orange-700">
+                  T
+                </span>
+                <span>Terlambat</span>
               </span>
               <span className="inline-flex items-center gap-1.5 text-slate-700">
                 <span className="inline-flex h-5 w-5 items-center justify-center rounded border border-red-200 bg-red-50 font-mono text-[11px] font-bold text-red-700">
@@ -573,16 +609,22 @@ export function JamaahView({
                       </th>
                     );
                   })}
-                  <th className="sticky right-[120px] z-20 w-10 border-l border-r border-slate-200 bg-emerald-50/90 px-2 py-3 text-center font-mono text-emerald-800">
+                  <th className="sticky right-[180px] z-20 w-9 border-l border-r border-slate-200 bg-emerald-50/90 px-1.5 py-3 text-center font-mono text-emerald-800">
                     H
                   </th>
-                  <th className="sticky right-[80px] z-20 w-10 border-r border-slate-200 bg-amber-50/90 px-2 py-3 text-center font-mono text-amber-800">
+                  <th className="sticky right-[144px] z-20 w-9 border-r border-slate-200 bg-sky-50/90 px-1.5 py-3 text-center font-mono text-sky-800">
+                    I
+                  </th>
+                  <th className="sticky right-[108px] z-20 w-9 border-r border-slate-200 bg-amber-50/90 px-1.5 py-3 text-center font-mono text-amber-800">
                     S
                   </th>
-                  <th className="sticky right-[40px] z-20 w-10 border-r border-slate-200 bg-indigo-50/90 px-2 py-3 text-center font-mono text-indigo-800">
+                  <th className="sticky right-[72px] z-20 w-9 border-r border-slate-200 bg-indigo-50/90 px-1.5 py-3 text-center font-mono text-indigo-800">
                     P
                   </th>
-                  <th className="sticky right-0 z-20 w-10 bg-red-50/90 px-2 py-3 text-center font-mono text-red-800">
+                  <th className="sticky right-[36px] z-20 w-9 border-r border-slate-200 bg-orange-50/90 px-1.5 py-3 text-center font-mono text-orange-800">
+                    T
+                  </th>
+                  <th className="sticky right-0 z-20 w-9 bg-red-50/90 px-1.5 py-3 text-center font-mono text-red-800">
                     A
                   </th>
                 </tr>
@@ -590,8 +632,10 @@ export function JamaahView({
               <tbody className="divide-y divide-slate-100">
                 {orderedSantri.map((santri, idx) => {
                   let hCount = 0;
+                  let iCount = 0;
                   let sCount = 0;
                   let pCount = 0;
+                  let tCount = 0;
                   let aCount = 0;
 
                   const dayStatuses = dayColumns.map((d) => {
@@ -616,8 +660,10 @@ export function JamaahView({
                       santri
                     );
                     if (rec.status === 'Hadir') hCount++;
+                    else if (rec.status === 'Izin') iCount++;
                     else if (rec.status === 'Sakit') sCount++;
                     else if (rec.status === 'Pulang') pCount++;
+                    else if (rec.status === 'Terlambat') tCount++;
                     else aCount++;
                     return { d, futureDay: false, status: rec.status };
                   });
@@ -658,16 +704,22 @@ export function JamaahView({
                           </td>
                         );
                       })}
-                      <td className="sticky right-[120px] z-10 border-l border-r border-slate-200 bg-emerald-50/70 px-2 py-2 text-center font-mono font-bold text-emerald-700 tabular-nums">
+                      <td className="sticky right-[180px] z-10 w-9 border-l border-r border-slate-200 bg-emerald-50/70 px-1.5 py-2 text-center font-mono font-bold text-emerald-700 tabular-nums">
                         {selectedMonthFuture ? '-' : hCount}
                       </td>
-                      <td className="sticky right-[80px] z-10 border-r border-slate-200 bg-amber-50/70 px-2 py-2 text-center font-mono font-bold text-amber-700 tabular-nums">
+                      <td className="sticky right-[144px] z-10 w-9 border-r border-slate-200 bg-sky-50/70 px-1.5 py-2 text-center font-mono font-bold text-sky-700 tabular-nums">
+                        {selectedMonthFuture ? '-' : iCount}
+                      </td>
+                      <td className="sticky right-[108px] z-10 w-9 border-r border-slate-200 bg-amber-50/70 px-1.5 py-2 text-center font-mono font-bold text-amber-700 tabular-nums">
                         {selectedMonthFuture ? '-' : sCount}
                       </td>
-                      <td className="sticky right-[40px] z-10 border-r border-slate-200 bg-indigo-50/70 px-2 py-2 text-center font-mono font-bold text-indigo-700 tabular-nums">
+                      <td className="sticky right-[72px] z-10 w-9 border-r border-slate-200 bg-indigo-50/70 px-1.5 py-2 text-center font-mono font-bold text-indigo-700 tabular-nums">
                         {selectedMonthFuture ? '-' : pCount}
                       </td>
-                      <td className="sticky right-0 z-10 bg-red-50/70 px-2 py-2 text-center font-mono font-bold text-red-700 tabular-nums">
+                      <td className="sticky right-[36px] z-10 w-9 border-r border-slate-200 bg-orange-50/70 px-1.5 py-2 text-center font-mono font-bold text-orange-700 tabular-nums">
+                        {selectedMonthFuture ? '-' : tCount}
+                      </td>
+                      <td className="sticky right-0 z-10 w-9 bg-red-50/70 px-1.5 py-2 text-center font-mono font-bold text-red-700 tabular-nums">
                         {selectedMonthFuture ? '-' : aCount}
                       </td>
                     </tr>

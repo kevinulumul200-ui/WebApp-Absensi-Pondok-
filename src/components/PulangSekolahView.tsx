@@ -87,9 +87,10 @@ export function PulangSekolahView({
     if (filters.reportMode !== 'bulanan') return [];
     return orderedSantri.map((santri) => {
       let hadir = 0;
+      let izin = 0;
+      let sakit = 0;
       let pulang = 0;
-      let terlambat = 0;
-      let belumAbsen = 0;
+      let alpha = 0;
       for (let d = 1; d <= elapsedDays; d++) {
         const iso = formatDateISO(filters.year, filters.month, d);
         const rec = getEffectiveAttendance(
@@ -100,13 +101,14 @@ export function PulangSekolahView({
           santri
         );
         if (rec.status === 'Hadir') hadir++;
+        else if (rec.status === 'Izin') izin++;
+        else if (rec.status === 'Sakit') sakit++;
         else if (rec.status === 'Pulang') pulang++;
-        else if (rec.status === 'Terlambat') terlambat++;
-        else belumAbsen++;
+        else alpha++;
       }
       const pct =
         elapsedDays > 0 ? Math.round((hadir / elapsedDays) * 100) : 0;
-      return { santri, hadir, pulang, terlambat, belumAbsen, pct };
+      return { santri, hadir, izin, sakit, pulang, alpha, pct };
     });
   }, [
     filters.reportMode,
@@ -178,7 +180,7 @@ export function PulangSekolahView({
             idx + 1,
             santri.name,
             `Kelas ${santri.kelasDiniyah}`,
-            entry.jamAbsen || 'Belum Absen',
+            entry.jamAbsen || '-',
             entry.status,
           ];
         }),
@@ -204,9 +206,10 @@ export function PulangSekolahView({
         'Nama Santri',
         'Kelas',
         'Hadir',
+        'Izin',
+        'Sakit',
         'Pulang',
-        'Terlambat',
-        'Belum Absen',
+        'Alpha',
         'Persentase',
       ],
       rows: monthlySummary.map((row, idx) => [
@@ -214,9 +217,10 @@ export function PulangSekolahView({
         row.santri.name,
         `Kelas ${row.santri.kelasDiniyah}`,
         row.hadir,
+        row.izin,
+        row.sakit,
         row.pulang,
-        row.terlambat,
-        row.belumAbsen,
+        row.alpha,
         `${row.pct}%`,
       ]),
     };
@@ -366,7 +370,7 @@ export function PulangSekolahView({
                         {santri.name}
                       </td>
                       <td className="px-5 py-3 font-mono text-xs text-slate-600 tabular-nums">
-                        {entry.jamAbsen || 'Belum Absen'}
+                        {entry.jamAbsen || '-'}
                       </td>
                       <td className="px-5 py-3">
                         <StatusBadge status={entry.status} />
@@ -400,9 +404,10 @@ export function PulangSekolahView({
                   <th className="px-5 py-3">Nama Santri</th>
                   <th className="px-5 py-3">Kelas</th>
                   <th className="px-5 py-3 text-right">Hadir</th>
+                  <th className="px-5 py-3 text-right">Izin</th>
+                  <th className="px-5 py-3 text-right">Sakit</th>
                   <th className="px-5 py-3 text-right">Pulang</th>
-                  <th className="px-5 py-3 text-right">Terlambat</th>
-                  <th className="px-5 py-3 text-right">Belum Absen</th>
+                  <th className="px-5 py-3 text-right">Alpha</th>
                   <th className="px-5 py-3 text-right">Sisa Hari</th>
                   <th className="px-5 py-3 text-right">Persentase</th>
                 </tr>
@@ -425,14 +430,17 @@ export function PulangSekolahView({
                     <td className="px-5 py-3 text-right font-mono text-xs font-semibold text-emerald-700 tabular-nums">
                       {selectedMonthFuture ? '-' : row.hadir}
                     </td>
+                    <td className="px-5 py-3 text-right font-mono text-xs font-semibold text-sky-700 tabular-nums">
+                      {selectedMonthFuture ? '-' : row.izin}
+                    </td>
+                    <td className="px-5 py-3 text-right font-mono text-xs font-semibold text-amber-700 tabular-nums">
+                      {selectedMonthFuture ? '-' : row.sakit}
+                    </td>
                     <td className="px-5 py-3 text-right font-mono text-xs font-semibold text-indigo-700 tabular-nums">
                       {selectedMonthFuture ? '-' : row.pulang}
                     </td>
                     <td className="px-5 py-3 text-right font-mono text-xs font-semibold text-red-700 tabular-nums">
-                      {selectedMonthFuture ? '-' : row.terlambat}
-                    </td>
-                    <td className="px-5 py-3 text-right font-mono text-xs font-semibold text-slate-600 tabular-nums">
-                      {selectedMonthFuture ? '-' : row.belumAbsen}
+                      {selectedMonthFuture ? '-' : row.alpha}
                     </td>
                     <td className="px-5 py-3 text-right font-mono text-xs text-slate-400 tabular-nums">
                       {totalDaysInMonth - elapsedDays > 0
